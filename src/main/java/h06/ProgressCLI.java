@@ -17,13 +17,23 @@ import java.util.stream.Collectors;
  * ProgressCLI - Interactive console application that accesses the student's implemented classes EXCLUSIVELY via reflection.
  * This file INTENTIONALLY has no compile-time dependency.
  *
- *
  * As soon as classes/methods are added to the same folder and everything is
  * recompiled together, this program automatically detects them and unlocks
  * the appropriate menu options - without needing any changes to this file.
  */
 @DoNotTouch
 public class ProgressCLI {
+
+    // <editor-fold defaultstate="collapsed" desc="========== [ SYSTEM INTERNAL: DO NOT MODIFY BEYOND THIS POINT ] ==========">
+
+    // ............................................................................
+    // .                                                                          .
+    // .    /\_/\  USER-LAND ENDS HERE                                            .
+    // .   ( o.o ) Below lies the Abyss of Implementation Details.                .
+    // .    > ^ <  No changes needed beyond this point.                           .
+    // .                                                                          .
+    // .                           ≽^•⩊•^≼                                        .
+    // ............................................................................
 
     // Colors
     private static final String RESET = "\u001B[0m";
@@ -33,6 +43,11 @@ public class ProgressCLI {
     private static final String YELLOW = "\u001B[33m";
     private static final String RED = "\u001B[31m";
     private static final String GRAY = "\u001B[90m";
+
+    private static final String TASK_0 = "Task 0";
+    private static final String TASK_1 = "Task 1";
+    private static final String TASK_2 = "Task 2";
+    private static final String TASK_3 = "Task 3";
 
     private static final Scanner scanner = new Scanner(System.in);
     private static Object book = null;
@@ -452,31 +467,32 @@ public class ProgressCLI {
         System.out.println(BOLD + done + "/" + checks.size() + " components complete.");
     }
 
+    // ================= Checks =================
+
     /**
      * Inspects the structure and static initialization parameters of the GameConstants class.
      */
     @DoNotTouch
     private static Check checkGameConstants() {
         Class<?> cls = tryLoad("GameConstants");
-        if (cls == null) return new Check("GameConstants", "Task 0", false, "Class is missing");
+        if (cls == null) return fail("GameConstants", TASK_0, "Class is missing");
         try {
             int ice = cls.getField("ICE_SPEAR_DAMAGE").getInt(null);
             int fire = cls.getField("FIRE_BALL_DAMAGE").getInt(null);
             int burn = cls.getField("BURN_DAMAGE").getInt(null);
             int maxSize = cls.getField("MAX_SPELLBOOK_SIZE").getInt(null);
             List<String> errors = new ArrayList<>();
-            if (ice != 15) errors.add("ICE_SPEAR_DAMAGE=" + ice + " (expected 15)");
-            if (fire != 25) errors.add("FIRE_BALL_DAMAGE=" + fire + " (expected 25)");
-            if (burn != 5) errors.add("BURN_DAMAGE=" + burn + " (expected 5)");
-            if (maxSize != 42) errors.add("MAX_SPELLBOOK_SIZE=" + maxSize + " (expected 42)");
-            if (!errors.isEmpty()) return new Check("GameConstants", "Task 0", false, String.join(", ", errors));
-            return new Check("GameConstants", "Task 0", true, null);
+            expectInt(errors, "ICE_SPEAR_DAMAGE", ice, 15);
+            expectInt(errors, "FIRE_BALL_DAMAGE", fire, 25);
+            expectInt(errors, "BURN_DAMAGE", burn, 5);
+            expectInt(errors, "MAX_SPELLBOOK_SIZE", maxSize, 42);
+            return errors.isEmpty() ? pass("GameConstants", TASK_0) : fail("GameConstants", TASK_0, join(errors));
         } catch (NullPointerException e) {
-            return new Check("GameConstants", "Task 0", false, "Constants must be 'static'");
+            return fail("GameConstants", TASK_0, "Constants must be 'static'");
         } catch (NoSuchFieldException e) {
-            return new Check("GameConstants", "Task 0", false, "Constant is missing or not public: " + e.getMessage());
+            return fail("GameConstants", TASK_0, "Constant is missing or not public: " + e.getMessage());
         } catch (Exception e) {
-            return new Check("GameConstants", "Task 0", false, "Error: " + e);
+            return fail("GameConstants", TASK_0, "Error: " + e);
         }
     }
 
@@ -486,52 +502,42 @@ public class ProgressCLI {
     @DoNotTouch
     private static Check checkTargetType() {
         Class<?> cls = tryLoad("TargetType");
-        if (cls == null) return new Check("TargetType", "Task 0", false, "Enum is missing");
-        if (!cls.isEnum()) return new Check("TargetType", "Task 0", false, "Is not an enum");
+        if (cls == null) return fail("TargetType", TASK_0, "Enum is missing");
+        if (!cls.isEnum()) return fail("TargetType", TASK_0, "Is not an enum");
         var names = Arrays.stream(cls.getEnumConstants()).map(Object::toString).collect(Collectors.toSet());
         List<String> expected = List.of("SINGLE_TARGET", "AREA_OF_EFFECT", "SELF");
         List<String> missing = expected.stream().filter(n -> !names.contains(n)).toList();
-        if (!missing.isEmpty()) return new Check("TargetType", "Task 0", false, "Missing values: " + missing);
-        return new Check("TargetType", "Task 0", true, null);
+        if (!missing.isEmpty()) return fail("TargetType", TASK_0, "Missing values: " + missing);
+        return pass("TargetType", TASK_0);
     }
 
     @DoNotTouch
     private static Check checkSpell() {
         Class<?> cls = tryLoad("Spell");
-        if (cls == null) return new Check("Spell", "Aufgabe 1", false, "Klasse fehlt");
-        if (!Modifier.isAbstract(cls.getModifiers())) return new Check("Spell", "Aufgabe 1", false, "Sollte abstract sein");
-        List<String> missing = new ArrayList<>();
-        for (String m : List.of("getSpellName", "getTargetType", "getManaCost", "isActive", "getEffectStrength")) {
-            if (hasNoArgMethod(cls, m)) missing.add(m);
+        if (cls == null) return fail("Spell", TASK_1, "Class is missing");
+        if (!Modifier.isAbstract(cls.getModifiers())) return fail("Spell", TASK_1, "Should be abstract");
+        List<String> missing = missingMethods(cls, "getSpellName", "getTargetType", "getManaCost", "isActive", "getEffectStrength");
+        if (!missing.isEmpty()) return fail("Spell", TASK_1, "Missing methods: " + missing);
+        if (hasConstructor(cls, int.class, String.class)) {
+            return fail("Spell", TASK_1, "Constructor (int manaCost, String spellName) is missing");
         }
-        if (!missing.isEmpty()) return new Check("Spell", "Aufgabe 1", false, "Fehlende Methoden: " + missing);
-        try {
-            cls.getDeclaredConstructor(int.class, String.class);
-        } catch (NoSuchMethodException e) {
-            return new Check("Spell", "Aufgabe 1", false, "Konstruktor (int manaCost, String spellName) fehlt");
-        }
-        return new Check("Spell", "Aufgabe 1", true, null);
+        return pass("Spell", TASK_1);
     }
 
     @DoNotTouch
     private static Check checkOffensiveSpell() {
         Class<?> cls = tryLoad("OffensiveSpell");
         Class<?> spellCls = tryLoad("Spell");
-        if (cls == null) return new Check("OffensiveSpell", "Aufgabe 1", false, "Klasse fehlt");
-        if (spellCls == null) return new Check("OffensiveSpell", "Aufgabe 1", false, "Benoetigt Spell (fehlt)");
-        if (!Modifier.isAbstract(cls.getModifiers())) return new Check("OffensiveSpell", "Aufgabe 1", false, "Sollte abstract sein");
-        if (!spellCls.equals(cls.getSuperclass())) return new Check("OffensiveSpell", "Aufgabe 1", false, "Erbt nicht direkt von Spell");
-        List<String> missing = new ArrayList<>();
-        for (String m : List.of("getBaseDamage", "getSecondaryDamage")) {
-            if (hasNoArgMethod(cls, m)) missing.add(m);
+        if (cls == null) return fail("OffensiveSpell", TASK_1, "Class is missing");
+        if (spellCls == null) return fail("OffensiveSpell", TASK_1, "Requires Spell (missing)");
+        if (!Modifier.isAbstract(cls.getModifiers())) return fail("OffensiveSpell", TASK_1, "Should be abstract");
+        if (!spellCls.equals(cls.getSuperclass())) return fail("OffensiveSpell", TASK_1, "Does not directly extend Spell");
+        List<String> missing = missingMethods(cls, "getBaseDamage", "getSecondaryDamage");
+        if (!missing.isEmpty()) return fail("OffensiveSpell", TASK_1, "Missing methods: " + missing);
+        if (hasConstructor(cls, int.class, String.class)) {
+            return fail("OffensiveSpell", TASK_1, "Constructor (int, String) is missing");
         }
-        if (!missing.isEmpty()) return new Check("OffensiveSpell", "Aufgabe 1", false, "Fehlende Methoden: " + missing);
-        try {
-            cls.getDeclaredConstructor(int.class, String.class);
-        } catch (NoSuchMethodException e) {
-            return new Check("OffensiveSpell", "Aufgabe 1", false, "Konstruktor (int, String) fehlt");
-        }
-        return new Check("OffensiveSpell", "Aufgabe 1", true, null);
+        return pass("OffensiveSpell", TASK_1);
     }
 
     @DoNotTouch
@@ -539,30 +545,24 @@ public class ProgressCLI {
                                                      int expectedBaseDamage, int expectedSecondaryDamage, String expectedTargetType) {
         Class<?> cls = tryLoad(className);
         Class<?> offCls = tryLoad("OffensiveSpell");
-        if (cls == null) return new Check(className, "Aufgabe 1", false, "Klasse fehlt");
-        if (offCls == null) return new Check(className, "Aufgabe 1", false, "Benoetigt OffensiveSpell (fehlt)");
-        if (!offCls.isAssignableFrom(cls)) return new Check(className, "Aufgabe 1", false, "Erbt nicht von OffensiveSpell");
+        if (cls == null) return fail(className, TASK_1, "Class is missing");
+        if (offCls == null) return fail(className, TASK_1, "Requires OffensiveSpell (missing)");
+        if (!offCls.isAssignableFrom(cls)) return fail(className, TASK_1, "Does not extend OffensiveSpell");
         try {
             Object instance = construct(className, new Class<?>[0]);
             List<String> errors = new ArrayList<>();
-            int manaCost = (int) invokeNoArg(instance, "getManaCost");
-            String name = (String) invokeNoArg(instance, "getSpellName");
-            int baseDamage = (int) invokeNoArg(instance, "getBaseDamage");
-            int secondaryDamage = (int) invokeNoArg(instance, "getSecondaryDamage");
-            Object targetType = invokeNoArg(instance, "getTargetType");
-            if (manaCost != expectedManaCost) errors.add("manaCost=" + manaCost + " (erwartet " + expectedManaCost + ")");
-            if (!expectedName.equals(name)) errors.add("spellName=\"" + name + "\" (erwartet \"" + expectedName + "\")");
-            if (baseDamage != expectedBaseDamage) errors.add("baseDamage=" + baseDamage + " (erwartet " + expectedBaseDamage + ")");
-            if (secondaryDamage != expectedSecondaryDamage) errors.add("secondaryDamage=" + secondaryDamage + " (erwartet " + expectedSecondaryDamage + ")");
-            if (targetType == null || !expectedTargetType.equals(targetType.toString())) errors.add("targetType=" + targetType + " (erwartet " + expectedTargetType + ")");
-            if (!errors.isEmpty()) return new Check(className, "Aufgabe 1", false, String.join(", ", errors));
-            return new Check(className, "Aufgabe 1", true, null);
+            expectInt(errors, "manaCost", (int) invokeNoArg(instance, "getManaCost"), expectedManaCost);
+            expectString(errors, "spellName", (String) invokeNoArg(instance, "getSpellName"), expectedName);
+            expectInt(errors, "baseDamage", (int) invokeNoArg(instance, "getBaseDamage"), expectedBaseDamage);
+            expectInt(errors, "secondaryDamage", (int) invokeNoArg(instance, "getSecondaryDamage"), expectedSecondaryDamage);
+            expectToString(errors, "targetType", invokeNoArg(instance, "getTargetType"), expectedTargetType);
+            return errors.isEmpty() ? pass(className, TASK_1) : fail(className, TASK_1, join(errors));
         } catch (NoSuchMethodException e) {
-            return new Check(className, "Aufgabe 1", false, "Parameterloser Konstruktor fehlt");
+            return fail(className, TASK_1, "No-arg constructor is missing");
         } catch (InvocationTargetException e) {
-            return new Check(className, "Aufgabe 1", false, "Wirft " + rootCause(e));
+            return fail(className, TASK_1, "Throws " + rootCause(e));
         } catch (Exception e) {
-            return new Check(className, "Aufgabe 1", false, "Fehler: " + e);
+            return fail(className, TASK_1, "Error: " + e);
         }
     }
 
@@ -570,47 +570,39 @@ public class ProgressCLI {
     private static Check checkSupportSpell() {
         Class<?> cls = tryLoad("SupportSpell");
         Class<?> spellCls = tryLoad("Spell");
-        if (cls == null) return new Check("SupportSpell", "Aufgabe 1", false, "Klasse fehlt");
-        if (spellCls == null) return new Check("SupportSpell", "Aufgabe 1", false, "Benoetigt Spell (fehlt)");
-        if (!Modifier.isAbstract(cls.getModifiers())) return new Check("SupportSpell", "Aufgabe 1", false, "Sollte abstract sein");
-        if (!spellCls.equals(cls.getSuperclass())) return new Check("SupportSpell", "Aufgabe 1", false, "Erbt nicht direkt von Spell");
-        if (hasNoArgMethod(cls, "getEffectDuration")) return new Check("SupportSpell", "Aufgabe 1", false, "getEffectDuration() fehlt");
-        try {
-            cls.getDeclaredConstructor(int.class, String.class);
-        } catch (NoSuchMethodException e) {
-            return new Check("SupportSpell", "Aufgabe 1", false, "Konstruktor (int, String) fehlt");
+        if (cls == null) return fail("SupportSpell", TASK_1, "Class is missing");
+        if (spellCls == null) return fail("SupportSpell", TASK_1, "Requires Spell (missing)");
+        if (!Modifier.isAbstract(cls.getModifiers())) return fail("SupportSpell", TASK_1, "Should be abstract");
+        if (!spellCls.equals(cls.getSuperclass())) return fail("SupportSpell", TASK_1, "Does not directly extend Spell");
+        if (!hasMethod(cls, "getEffectDuration")) return fail("SupportSpell", TASK_1, "getEffectDuration() is missing");
+        if (hasConstructor(cls, int.class, String.class)) {
+            return fail("SupportSpell", TASK_1, "Constructor (int, String) is missing");
         }
-        return new Check("SupportSpell", "Aufgabe 1", true, null);
+        return pass("SupportSpell", TASK_1);
     }
 
     @DoNotTouch
     private static Check checkHealSpell() {
         Class<?> cls = tryLoad("HealSpell");
         Class<?> supCls = tryLoad("SupportSpell");
-        if (cls == null) return new Check("HealSpell", "Aufgabe 1", false, "Klasse fehlt");
-        if (supCls == null) return new Check("HealSpell", "Aufgabe 1", false, "Benoetigt SupportSpell (fehlt)");
-        if (!supCls.isAssignableFrom(cls)) return new Check("HealSpell", "Aufgabe 1", false, "Erbt nicht von SupportSpell");
+        if (cls == null) return fail("HealSpell", TASK_1, "Class is missing");
+        if (supCls == null) return fail("HealSpell", TASK_1, "Requires SupportSpell (missing)");
+        if (!supCls.isAssignableFrom(cls)) return fail("HealSpell", TASK_1, "Does not extend SupportSpell");
         try {
             Object instance = construct("HealSpell", new Class<?>[0]);
             List<String> errors = new ArrayList<>();
-            int manaCost = (int) invokeNoArg(instance, "getManaCost");
-            String name = (String) invokeNoArg(instance, "getSpellName");
-            int effectStrength = (int) invokeNoArg(instance, "getEffectStrength");
-            int duration = (int) invokeNoArg(instance, "getEffectDuration");
-            Object targetType = invokeNoArg(instance, "getTargetType");
-            if (manaCost != 2) errors.add("manaCost=" + manaCost + " (erwartet 2)");
-            if (!"HealSpell".equals(name)) errors.add("spellName=\"" + name + "\" (erwartet \"HealSpell\")");
-            if (effectStrength != 2) errors.add("effectStrength=" + effectStrength + " (erwartet 2)");
-            if (duration != 4) errors.add("effectDuration=" + duration + " (erwartet 4)");
-            if (targetType == null || !"SELF".equals(targetType.toString())) errors.add("targetType=" + targetType + " (erwartet SELF)");
-            if (!errors.isEmpty()) return new Check("HealSpell", "Aufgabe 1", false, String.join(", ", errors));
-            return new Check("HealSpell", "Aufgabe 1", true, null);
+            expectInt(errors, "manaCost", (int) invokeNoArg(instance, "getManaCost"), 2);
+            expectString(errors, "spellName", (String) invokeNoArg(instance, "getSpellName"), "HealSpell");
+            expectInt(errors, "effectStrength", (int) invokeNoArg(instance, "getEffectStrength"), 2);
+            expectInt(errors, "effectDuration", (int) invokeNoArg(instance, "getEffectDuration"), 4);
+            expectToString(errors, "targetType", invokeNoArg(instance, "getTargetType"), "SELF");
+            return errors.isEmpty() ? pass("HealSpell", TASK_1) : fail("HealSpell", TASK_1, join(errors));
         } catch (NoSuchMethodException e) {
-            return new Check("HealSpell", "Aufgabe 1", false, "Parameterloser Konstruktor fehlt");
+            return fail("HealSpell", TASK_1, "No-arg constructor is missing");
         } catch (InvocationTargetException e) {
-            return new Check("HealSpell", "Aufgabe 1", false, "Wirft " + rootCause(e));
+            return fail("HealSpell", TASK_1, "Throws " + rootCause(e));
         } catch (Exception e) {
-            return new Check("HealSpell", "Aufgabe 1", false, "Fehler: " + e);
+            return fail("HealSpell", TASK_1, "Error: " + e);
         }
     }
 
@@ -618,114 +610,116 @@ public class ProgressCLI {
     private static Check checkSpellDecorator() {
         Class<?> cls = tryLoad("SpellDecorator");
         Class<?> spellCls = tryLoad("Spell");
-        if (cls == null) return new Check("SpellDecorator", "Aufgabe 2", false, "Klasse fehlt");
-        if (spellCls == null) return new Check("SpellDecorator", "Aufgabe 2", false, "Benoetigt Spell (fehlt)");
-        if (!Modifier.isAbstract(cls.getModifiers())) return new Check("SpellDecorator", "Aufgabe 2", false, "Sollte abstract sein");
-        if (!spellCls.equals(cls.getSuperclass())) return new Check("SpellDecorator", "Aufgabe 2", false, "Erbt nicht direkt von Spell");
-        try {
-            cls.getDeclaredConstructor(spellCls);
-        } catch (NoSuchMethodException e) {
-            return new Check("SpellDecorator", "Aufgabe 2", false, "Konstruktor (Spell) fehlt");
-        }
-        List<String> missing = new ArrayList<>();
-        for (String m : List.of("getSpellName", "getTargetType", "getManaCost", "isActive", "getEffectStrength")) {
-            if (hasNoArgMethod(cls, m)) missing.add(m);
-        }
-        if (!missing.isEmpty()) return new Check("SpellDecorator", "Aufgabe 2", false, "Fehlende Methoden: " + missing);
-        return new Check("SpellDecorator", "Aufgabe 2", true, null);
+        if (cls == null) return fail("SpellDecorator", TASK_2, "Class is missing");
+        if (spellCls == null) return fail("SpellDecorator", TASK_2, "Requires Spell (missing)");
+        if (!Modifier.isAbstract(cls.getModifiers())) return fail("SpellDecorator", TASK_2, "Should be abstract");
+        if (!spellCls.equals(cls.getSuperclass())) return fail("SpellDecorator", TASK_2, "Does not directly extend Spell");
+        if (hasConstructor(cls, spellCls)) return fail("SpellDecorator", TASK_2, "Constructor (Spell) is missing");
+        List<String> missing = missingMethods(cls, "getSpellName", "getTargetType", "getManaCost", "isActive", "getEffectStrength");
+        if (!missing.isEmpty()) return fail("SpellDecorator", TASK_2, "Missing methods: " + missing);
+        return pass("SpellDecorator", TASK_2);
     }
 
     @DoNotTouch
     private static Check checkPowerBoostDecorator() {
-        Class<?> cls = tryLoad("PowerBoostDecorator");
+        String name = "PowerBoostDecorator";
+        Class<?> cls = tryLoad(name);
         Class<?> decCls = tryLoad("SpellDecorator");
         Class<?> spellCls = tryLoad("Spell");
-        if (cls == null) return new Check("PowerBoostDecorator", "Aufgabe 2", false, "Klasse fehlt");
-        if (decCls == null || spellCls == null) return new Check("PowerBoostDecorator", "Aufgabe 2", false, "Benoetigt SpellDecorator (fehlt)");
-        if (!decCls.isAssignableFrom(cls)) return new Check("PowerBoostDecorator", "Aufgabe 2", false, "Erbt nicht von SpellDecorator");
+        String structuralError = decoratorStructuralError(cls, decCls, spellCls);
+        if (structuralError != null) return fail(name, TASK_2, structuralError);
+
         Constructor<?> ctor;
         try {
             ctor = cls.getDeclaredConstructor(spellCls, int.class);
             ctor.setAccessible(true);
         } catch (NoSuchMethodException e) {
-            return new Check("PowerBoostDecorator", "Aufgabe 2", false, "Konstruktor (Spell, int) fehlt");
+            return fail(name, TASK_2, "Constructor (Spell, int) is missing");
         }
+
         Optional<Object> base = getAnyConcreteSpellInstance();
-        if (base.isEmpty()) return new Check("PowerBoostDecorator", "Aufgabe 2", true, "(Struktur OK, Verhalten nicht getestet)");
+        if (base.isEmpty()) return passUntested(name, TASK_2);
+
         try {
             int before = (int) invokeNoArg(base.get(), "getEffectStrength");
             Object wrapped = ctor.newInstance(base.get(), 10);
             int after = (int) invokeNoArg(wrapped, "getEffectStrength");
-            if (after != before + 10) return new Check("PowerBoostDecorator", "Aufgabe 2", false,
-                "getEffectStrength() liefert " + after + " (erwartet " + (before + 10) + ")");
-            return new Check("PowerBoostDecorator", "Aufgabe 2", true, null);
+            if (after != before + 10) {
+                return fail(name, TASK_2, "getEffectStrength() returns " + after + " (expected " + (before + 10) + ")");
+            }
+            return pass(name, TASK_2);
         } catch (InvocationTargetException e) {
-            return new Check("PowerBoostDecorator", "Aufgabe 2", false, "Wirft " + rootCause(e));
+            return fail(name, TASK_2, "Throws " + rootCause(e));
         } catch (Exception e) {
-            return new Check("PowerBoostDecorator", "Aufgabe 2", false, "Fehler: " + e);
+            return fail(name, TASK_2, "Error: " + e);
         }
     }
 
     @DoNotTouch
     private static Check checkManaBoostDecorator() {
-        Class<?> cls = tryLoad("ManaBoostDecorator");
+        String name = "ManaBoostDecorator";
+        Class<?> cls = tryLoad(name);
         Class<?> decCls = tryLoad("SpellDecorator");
         Class<?> spellCls = tryLoad("Spell");
-        if (cls == null) return new Check("ManaBoostDecorator", "Aufgabe 2", false, "Klasse fehlt");
-        if (decCls == null || spellCls == null) return new Check("ManaBoostDecorator", "Aufgabe 2", false, "Benoetigt SpellDecorator (fehlt)");
-        if (!decCls.isAssignableFrom(cls)) return new Check("ManaBoostDecorator", "Aufgabe 2", false, "Erbt nicht von SpellDecorator");
+        String structuralError = decoratorStructuralError(cls, decCls, spellCls);
+        if (structuralError != null) return fail(name, TASK_2, structuralError);
+
         Constructor<?> ctor;
         try {
             ctor = cls.getDeclaredConstructor(spellCls, int.class);
             ctor.setAccessible(true);
         } catch (NoSuchMethodException e) {
-            return new Check("ManaBoostDecorator", "Aufgabe 2", false, "Konstruktor (Spell, int) fehlt");
+            return fail(name, TASK_2, "Constructor (Spell, int) is missing");
         }
+
         Optional<Object> base = getAnyConcreteSpellInstance();
-        if (base.isEmpty()) return new Check("ManaBoostDecorator", "Aufgabe 2", true, "(Struktur OK, Verhalten nicht getestet)");
+        if (base.isEmpty()) return passUntested(name, TASK_2);
+
         try {
             Object wrapped = ctor.newInstance(base.get(), 99);
             int mana = (int) invokeNoArg(wrapped, "getManaCost");
-            if (mana != 99) return new Check("ManaBoostDecorator", "Aufgabe 2", false, "getManaCost() liefert " + mana + " (erwartet 99)");
-            return new Check("ManaBoostDecorator", "Aufgabe 2", true, null);
+            if (mana != 99) return fail(name, TASK_2, "getManaCost() returns " + mana + " (expected 99)");
+            return pass(name, TASK_2);
         } catch (InvocationTargetException e) {
-            return new Check("ManaBoostDecorator", "Aufgabe 2", false, "Wirft " + rootCause(e));
+            return fail(name, TASK_2, "Throws " + rootCause(e));
         } catch (Exception e) {
-            return new Check("ManaBoostDecorator", "Aufgabe 2", false, "Fehler: " + e);
+            return fail(name, TASK_2, "Error: " + e);
         }
     }
 
     @DoNotTouch
     private static Check checkSilenceDecorator() {
-        Class<?> cls = tryLoad("SilenceDecorator");
+        String name = "SilenceDecorator";
+        Class<?> cls = tryLoad(name);
         Class<?> decCls = tryLoad("SpellDecorator");
         Class<?> spellCls = tryLoad("Spell");
-        if (cls == null) return new Check("SilenceDecorator", "Aufgabe 2", false, "Klasse fehlt");
-        if (decCls == null || spellCls == null) return new Check("SilenceDecorator", "Aufgabe 2", false, "Benoetigt SpellDecorator (fehlt)");
-        if (!decCls.isAssignableFrom(cls)) return new Check("SilenceDecorator", "Aufgabe 2", false, "Erbt nicht von SpellDecorator");
+        String structuralError = decoratorStructuralError(cls, decCls, spellCls);
+        if (structuralError != null) return fail(name, TASK_2, structuralError);
+
         Constructor<?> ctor;
         try {
             ctor = cls.getDeclaredConstructor(spellCls, boolean.class);
             ctor.setAccessible(true);
         } catch (NoSuchMethodException e) {
-            return new Check("SilenceDecorator", "Aufgabe 2", false, "Konstruktor (Spell, boolean) fehlt");
+            return fail(name, TASK_2, "Constructor (Spell, boolean) is missing");
         }
+
         Optional<Object> base = getAnyConcreteSpellInstance();
-        if (base.isEmpty()) return new Check("SilenceDecorator", "Aufgabe 2", true, "(Struktur OK, Verhalten nicht getestet)");
+        if (base.isEmpty()) return passUntested(name, TASK_2);
+
         try {
             Object silenced = ctor.newInstance(base.get(), true);
             boolean activeWhenSilenced = (boolean) invokeNoArg(silenced, "isActive");
             Object notSilenced = ctor.newInstance(base.get(), false);
             boolean activeWhenNotSilenced = (boolean) invokeNoArg(notSilenced, "isActive");
             List<String> errors = new ArrayList<>();
-            if (activeWhenSilenced) errors.add("isActive()=true bei silenceState=true (erwartet false)");
-            if (!activeWhenNotSilenced) errors.add("isActive()=false bei silenceState=false, obwohl Basiszauber aktiv ist");
-            if (!errors.isEmpty()) return new Check("SilenceDecorator", "Aufgabe 2", false, String.join(", ", errors));
-            return new Check("SilenceDecorator", "Aufgabe 2", true, null);
+            if (activeWhenSilenced) errors.add("isActive()=true when silenceState=true (expected false)");
+            if (!activeWhenNotSilenced) errors.add("isActive()=false when silenceState=false, even though the base spell is active");
+            return errors.isEmpty() ? pass(name, TASK_2) : fail(name, TASK_2, join(errors));
         } catch (InvocationTargetException e) {
-            return new Check("SilenceDecorator", "Aufgabe 2", false, "Wirft " + rootCause(e));
+            return fail(name, TASK_2, "Throws " + rootCause(e));
         } catch (Exception e) {
-            return new Check("SilenceDecorator", "Aufgabe 2", false, "Fehler: " + e);
+            return fail(name, TASK_2, "Error: " + e);
         }
     }
 
@@ -733,14 +727,11 @@ public class ProgressCLI {
     private static Check checkSpellBook() {
         Class<?> cls = tryLoad("SpellBook");
         Class<?> spellCls = tryLoad("Spell");
-        if (cls == null) return new Check("SpellBook", "Aufgabe 3", false, "Klasse fehlt");
-        if (spellCls == null) return new Check("SpellBook", "Aufgabe 3", false, "Benoetigt Spell (fehlt)");
+        if (cls == null) return fail("SpellBook", TASK_3, "Class is missing");
+        if (spellCls == null) return fail("SpellBook", TASK_3, "Requires Spell (missing)");
+
         List<String> missing = new ArrayList<>();
-        try {
-            cls.getDeclaredConstructor();
-        } catch (NoSuchMethodException e) {
-            missing.add("Konstruktor ()");
-        }
+        if (hasConstructor(cls)) missing.add("Constructor ()");
         if (!hasMethod(cls, "addSpell", spellCls)) missing.add("addSpell(Spell)");
         if (!hasMethod(cls, "addSpell", spellCls, int.class)) missing.add("addSpell(Spell, int)");
         if (!hasMethod(cls, "deleteSpell", spellCls)) missing.add("deleteSpell(Spell)");
@@ -750,10 +741,103 @@ public class ProgressCLI {
         if (!hasMethod(cls, "iceCrown")) missing.add("iceCrown()");
         if (!hasMethod(cls, "inspiration")) missing.add("inspiration()");
         if (!hasStaticMethod(cls, "antiMage", cls)) missing.add("antiMage(SpellBook) [static]");
-        if (!missing.isEmpty()) return new Check("SpellBook", "Aufgabe 3", false, "Fehlend: " + String.join(", ", missing));
+        if (!missing.isEmpty()) return fail("SpellBook", TASK_3, "Missing: " + join(missing));
+
         boolean bonus = hasMethod(cls, "getSpellAt", int.class) && hasMethod(cls, "size");
-        return new Check("SpellBook", "Aufgabe 3", true,
-            bonus ? null : "(Tipp: optionale getSpellAt(int)/size() schalten Tabellenansicht + Bonus-Menue frei)");
+        return new Check("SpellBook", TASK_3, true,
+            bonus ? null : "(Tip: optional getSpellAt(int)/size() unlock the table view + bonus menu)");
+    }
+
+    // ================= Check helpers =================
+
+    /**
+     * Builds a passing Check with no detail message.
+     */
+    private static Check pass(String label, String task) {
+        return new Check(label, task, true, null);
+    }
+
+    /**
+     * Builds a passing Check whose behavior could not be verified because no
+     * concrete spell instance was available yet to test against.
+     */
+    private static Check passUntested(String label, String task) {
+        return new Check(label, task, true, "(Structure OK, behavior not tested)");
+    }
+
+    /**
+     * Builds a failing Check with the given detail message.
+     */
+    private static Check fail(String label, String task, String detail) {
+        return new Check(label, task, false, detail);
+    }
+
+    /**
+     * Joins a list of error fragments the same way across all checks.
+     */
+    private static String join(List<String> parts) {
+        return String.join(", ", parts);
+    }
+
+    /**
+     * Compares an actual int against the expected value, appending a formatted
+     * mismatch message to errors if they differ.
+     */
+    private static void expectInt(List<String> errors, String field, int actual, int expected) {
+        if (actual != expected) errors.add(field + "=" + actual + " (expected " + expected + ")");
+    }
+
+    /**
+     * Compares an actual String against the expected value, appending a formatted
+     * (quoted) mismatch message to errors if they differ.
+     */
+    private static void expectString(List<String> errors, String field, String actual, String expected) {
+        if (!expected.equals(actual)) errors.add(field + "=\"" + actual + "\" (expected \"" + expected + "\")");
+    }
+
+    /**
+     * Compares the toString() of an actual (possibly enum) value against the
+     * expected value, appending a formatted mismatch message if they differ or if actual is null.
+     */
+    private static void expectToString(List<String> errors, String field, Object actual, String expected) {
+        if (actual == null || !expected.equals(actual.toString())) {
+            errors.add(field + "=" + actual + " (expected " + expected + ")");
+        }
+    }
+
+    /**
+     * Common structural prerequisite for all SpellDecorator subclasses: the class
+     * must exist, SpellDecorator/Spell must be loadable, and it must extend SpellDecorator.
+     * Returns an error message, or null if the structure is fine.
+     */
+    private static String decoratorStructuralError(Class<?> cls, Class<?> decCls, Class<?> spellCls) {
+        if (cls == null) return "Class is missing";
+        if (decCls == null || spellCls == null) return "Requires SpellDecorator (missing)";
+        if (!decCls.isAssignableFrom(cls)) return "Does not extend SpellDecorator";
+        return null;
+    }
+
+    /**
+     * Returns the subset of the given no-arg method names that the class does NOT expose publicly.
+     */
+    private static List<String> missingMethods(Class<?> cls, String... methodNames) {
+        List<String> missing = new ArrayList<>();
+        for (String name : methodNames) {
+            if (!hasMethod(cls, name)) missing.add(name);
+        }
+        return missing;
+    }
+
+    /**
+     * Verifies if a class exposes a declared constructor with the given parameter types.
+     */
+    private static boolean hasConstructor(Class<?> cls, Class<?>... paramTypes) {
+        try {
+            cls.getDeclaredConstructor(paramTypes);
+            return false;
+        } catch (NoSuchMethodException e) {
+            return true;
+        }
     }
 
 
@@ -779,13 +863,6 @@ public class ProgressCLI {
             }
         }
         return null;
-    }
-
-    /**
-     * Verifies if a class exposes a public parameterless method corresponding to a specific name.
-     */
-    private static boolean hasNoArgMethod(Class<?> cls, String name) {
-        return !hasMethod(cls, name);
     }
 
     /**
@@ -841,7 +918,7 @@ public class ProgressCLI {
                 try {
                     return Optional.of(construct(name, new Class<?>[0]));
                 } catch (Exception ignored) {
-                    // naechste Klasse probieren
+                    // try next class
                 }
             }
         }
@@ -884,7 +961,7 @@ public class ProgressCLI {
             }
             return v;
         } catch (NumberFormatException e) {
-            System.out.println(RED + "Ungueltige Eingabe." + RESET);
+            System.out.println(RED + "Invalid input." + RESET);
             return null;
         }
     }
@@ -903,4 +980,5 @@ public class ProgressCLI {
             }
         }
     }
+    // </editor-fold>
 }
