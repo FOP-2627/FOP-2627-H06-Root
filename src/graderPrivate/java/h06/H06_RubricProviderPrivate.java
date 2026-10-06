@@ -17,8 +17,7 @@ public class H06_RubricProviderPrivate implements RubricProvider {
         .maxPoints(1)
         .minPoints(0)
         .addChildCriteria(
-            criterion("Die Klasse GameConstants ist erstellt, kann aber nicht instanziiert werden. " +
-                    "Alle vier Konstanten sind global zugänglich und haben die korrekten Typen und Werte.")
+            criterion("Alle vier Konstanten sind global zugänglich und haben die korrekten Typen und Werte.")
         )
         .build();
 
@@ -165,7 +164,7 @@ public class H06_RubricProviderPrivate implements RubricProvider {
             criterion("iceCrown() entfernt alle FireballSpell-Instanzen. " +
                 "iceCrown() umhüllt alle IceLanceSpell-Instanzen mit einem PowerBoostDecorator. " +
                 "antiMage(SpellBook) umhüllt alle Zauber, die nicht null sind, mit einem SilenceDecorator mit dem Zustand true."),
-            criterion("inspiration() modifiziert genau die Zauber mit Zieltyp SINGLE_TARGET oder AREA_OF_EFFECT mithilfe der Decorator-Klassen " +
+            criterion("inspiration() modifiziert genau die Zauber mit Zieltyp SINGLE_TARGET oder AREA_OF_EFFECT mithilfe der Decorator-Klassen." +
                 "Die Manakosten werden dabei nicht kleiner als 0.")
         )
         .build();
@@ -179,12 +178,12 @@ public class H06_RubricProviderPrivate implements RubricProvider {
         .build();
 
     private static final Criterion H6_2 = Criterion.builder()
-        .shortDescription("H6.2 | Spell Hierarchy")
+        .shortDescription("H6.2 | Zauberhierarchie")
         .addChildCriteria(H6_2_1, H6_2_2, H6_2_3, H6_2_4, H6_2_5)
         .build();
 
     private static final Criterion H6_3 = Criterion.builder()
-        .shortDescription("H6.3 | How to buff or debuff")
+        .shortDescription("H6.3 | So wendet man Buffs oder Debuffs an")
         .addChildCriteria(H6_3_1, H6_3_2, H6_3_3, H6_3_4)
         .build();
 

@@ -9,15 +9,15 @@ import h06.spells.Spell;
  */
 public class ManaBoostDecorator extends SpellDecorator {
 
-    private int newManaValue;
+    private int newManaCost;
 
     public ManaBoostDecorator(Spell wrappedSpell, int newManaValue) {
         super(wrappedSpell);
-        this.newManaValue = newManaValue;
+        this.newManaCost = newManaValue;
     }
 
     @Override
     public int getManaCost() {
-        return newManaValue;
+        return newManaCost;
     }
 }
