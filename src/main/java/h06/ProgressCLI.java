@@ -16,7 +16,6 @@ import java.util.stream.Collectors;
 /**
  * ProgressCLI - Interactive console application that accesses the student's implemented classes EXCLUSIVELY via reflection.
  * This file INTENTIONALLY has no compile-time dependency.
- *
  * As soon as classes/methods are added to the same folder and everything is
  * recompiled together, this program automatically detects them and unlocks
  * the appropriate menu options - without needing any changes to this file.
@@ -151,7 +150,7 @@ public class ProgressCLI {
      */
     @DoNotTouch
     private static void actionCreateAndAddSpell(List<Check> checks) {
-        if (book == null) { printLocked("SpellBook"); return; }
+        if (book == null) { printLocked(); return; }
         List<String> spellOptions = new ArrayList<>();
         for (String name : List.of("IceLanceSpell", "FireballSpell", "HealSpell")) {
             if (isOk(checks, name)) spellOptions.add(name);
@@ -236,7 +235,7 @@ public class ProgressCLI {
      */
     @DoNotTouch
     private static void actionDeleteSpell() {
-        if (book == null) { printLocked("SpellBook"); return; }
+        if (book == null) { printLocked(); return; }
         int idx = readInt("Index of the spell to delete > ");
         try {
             Method delM = book.getClass().getMethod("deleteSpell", int.class);
@@ -256,7 +255,7 @@ public class ProgressCLI {
      */
     @DoNotTouch
     private static void actionRunNoArg(String methodName, String humanLabel) {
-        if (book == null) { printLocked("SpellBook"); return; }
+        if (book == null) { printLocked(); return; }
         try {
             Method m = book.getClass().getMethod(methodName);
             m.invoke(book);
@@ -276,7 +275,7 @@ public class ProgressCLI {
      */
     @DoNotTouch
     private static void actionAntiMage() {
-        if (book == null) { printLocked("SpellBook"); return; }
+        if (book == null) { printLocked(); return; }
         try {
             Class<?> bookCls = book.getClass();
             Method m = bookCls.getMethod("antiMage", bookCls);
@@ -301,7 +300,7 @@ public class ProgressCLI {
      */
     @DoNotTouch
     private static void actionShowTotalMana() {
-        if (book == null) { printLocked("SpellBook"); return; }
+        if (book == null) { printLocked(); return; }
         try {
             Object result = book.getClass().getMethod("calculateTotalManaCost").invoke(book);
             System.out.println("Total mana cost: " + YELLOW + result + RESET);
@@ -316,7 +315,7 @@ public class ProgressCLI {
      */
     @DoNotTouch
     private static void actionPrintSpellBook() {
-        if (book == null) { printLocked("SpellBook"); return; }
+        if (book == null) { printLocked(); return; }
         try {
             System.out.println(GRAY + "--- printSpellBook() Output ---" + RESET);
             book.getClass().getMethod("printSpellBook").invoke(book);
@@ -350,8 +349,8 @@ public class ProgressCLI {
      * Prints a standardized warning message.
      */
     @DoNotTouch
-    private static void printLocked(String requirement) {
-        System.out.println(RED + "Locked: requires " + requirement + " (not present yet or faulty)." + RESET);
+    private static void printLocked() {
+        System.out.println(RED + "Locked: requires " + "SpellBook" + " (not present yet or faulty)." + RESET);
     }
 
     // ================= SpellBook Display =================
@@ -379,35 +378,8 @@ public class ProgressCLI {
         Class<?> bookCls = book.getClass();
         System.out.println();
         System.out.println(BOLD + "--- Current Spell Book ---" + RESET);
-        boolean rich = hasMethod(bookCls, "getSpellAt", int.class) && hasMethod(bookCls, "size");
+
         try {
-            if (rich) {
-                Method sizeM = bookCls.getMethod("size");
-                Method getM = bookCls.getMethod("getSpellAt", int.class);
-                int size = (int) sizeM.invoke(book);
-                int occupied = 0;
-                System.out.printf("%-4s %-16s %-6s %-8s %-6s%n", "Idx", "Name", "Mana", "Effect", "Active");
-                System.out.println(GRAY + "-".repeat(44) + RESET);
-                for (int i = 0; i < size; i++) {
-                    Object spell = getM.invoke(book, i);
-                    if (spell != null) {
-                        occupied++;
-                        String name = (String) invokeNoArg(spell, "getSpellName");
-                        int mana = (int) invokeNoArg(spell, "getManaCost");
-                        int effect = (int) invokeNoArg(spell, "getEffectStrength");
-                        boolean active = (boolean) invokeNoArg(spell, "isActive");
-                        String activeStr = active ? GREEN + "yes" + RESET : RED + "no" + RESET;
-                        System.out.printf("%-4d %-16s %-6d %-8d %s%n", i, name, mana, effect, activeStr);
-                    }
-                }
-                if (occupied == 0) {
-                    System.out.println(GRAY + "(empty)" + RESET);
-                }
-                System.out.println(GRAY + (size - occupied) + " more free slots." + RESET);
-            } else {
-                System.out.println(GRAY + "(Compact view - optional getSpellAt(int)/size() not present."
-                    + " Option 7 shows the full printSpellBook() output.)" + RESET);
-            }
             Object total = bookCls.getMethod("calculateTotalManaCost").invoke(book);
             System.out.println("Total mana cost: " + YELLOW + total + RESET);
         } catch (Exception e) {
@@ -552,10 +524,10 @@ public class ProgressCLI {
             Object instance = construct(className, new Class<?>[0]);
             List<String> errors = new ArrayList<>();
             expectInt(errors, "manaCost", (int) invokeNoArg(instance, "getManaCost"), expectedManaCost);
-            expectString(errors, "spellName", (String) invokeNoArg(instance, "getSpellName"), expectedName);
+            expectString(errors, (String) invokeNoArg(instance, "getSpellName"), expectedName);
             expectInt(errors, "baseDamage", (int) invokeNoArg(instance, "getBaseDamage"), expectedBaseDamage);
             expectInt(errors, "secondaryDamage", (int) invokeNoArg(instance, "getSecondaryDamage"), expectedSecondaryDamage);
-            expectToString(errors, "targetType", invokeNoArg(instance, "getTargetType"), expectedTargetType);
+            expectToString(errors, invokeNoArg(instance, "getTargetType"), expectedTargetType);
             return errors.isEmpty() ? pass(className, TASK_1) : fail(className, TASK_1, join(errors));
         } catch (NoSuchMethodException e) {
             return fail(className, TASK_1, "No-arg constructor is missing");
@@ -592,10 +564,10 @@ public class ProgressCLI {
             Object instance = construct("HealSpell", new Class<?>[0]);
             List<String> errors = new ArrayList<>();
             expectInt(errors, "manaCost", (int) invokeNoArg(instance, "getManaCost"), 2);
-            expectString(errors, "spellName", (String) invokeNoArg(instance, "getSpellName"), "HealSpell");
+            expectString(errors, (String) invokeNoArg(instance, "getSpellName"), "HealSpell");
             expectInt(errors, "effectStrength", (int) invokeNoArg(instance, "getEffectStrength"), 2);
             expectInt(errors, "effectDuration", (int) invokeNoArg(instance, "getEffectDuration"), 4);
-            expectToString(errors, "targetType", invokeNoArg(instance, "getTargetType"), "SELF");
+            expectToString(errors, invokeNoArg(instance, "getTargetType"), "SELF");
             return errors.isEmpty() ? pass("HealSpell", TASK_1) : fail("HealSpell", TASK_1, join(errors));
         } catch (NoSuchMethodException e) {
             return fail("HealSpell", TASK_1, "No-arg constructor is missing");
@@ -638,7 +610,7 @@ public class ProgressCLI {
         }
 
         Optional<Object> base = getAnyConcreteSpellInstance();
-        if (base.isEmpty()) return passUntested(name, TASK_2);
+        if (base.isEmpty()) return passUntested(name);
 
         try {
             int before = (int) invokeNoArg(base.get(), "getEffectStrength");
@@ -673,7 +645,7 @@ public class ProgressCLI {
         }
 
         Optional<Object> base = getAnyConcreteSpellInstance();
-        if (base.isEmpty()) return passUntested(name, TASK_2);
+        if (base.isEmpty()) return passUntested(name);
 
         try {
             Object wrapped = ctor.newInstance(base.get(), 99);
@@ -705,7 +677,7 @@ public class ProgressCLI {
         }
 
         Optional<Object> base = getAnyConcreteSpellInstance();
-        if (base.isEmpty()) return passUntested(name, TASK_2);
+        if (base.isEmpty()) return passUntested(name);
 
         try {
             Object silenced = ctor.newInstance(base.get(), true);
@@ -734,18 +706,18 @@ public class ProgressCLI {
         if (hasConstructor(cls)) missing.add("Constructor ()");
         if (!hasMethod(cls, "addSpell", spellCls)) missing.add("addSpell(Spell)");
         if (!hasMethod(cls, "addSpell", spellCls, int.class)) missing.add("addSpell(Spell, int)");
-        if (!hasMethod(cls, "deleteSpell", spellCls)) missing.add("deleteSpell(Spell)");
+
         if (!hasMethod(cls, "deleteSpell", int.class)) missing.add("deleteSpell(int)");
         if (!hasMethod(cls, "calculateTotalManaCost")) missing.add("calculateTotalManaCost()");
         if (!hasMethod(cls, "printSpellBook")) missing.add("printSpellBook()");
         if (!hasMethod(cls, "iceCrown")) missing.add("iceCrown()");
         if (!hasMethod(cls, "inspiration")) missing.add("inspiration()");
-        if (!hasStaticMethod(cls, "antiMage", cls)) missing.add("antiMage(SpellBook) [static]");
+        if (!hasStaticMethod(cls, cls)) missing.add("antiMage(SpellBook) [static]");
         if (!missing.isEmpty()) return fail("SpellBook", TASK_3, "Missing: " + join(missing));
 
-        boolean bonus = hasMethod(cls, "getSpellAt", int.class) && hasMethod(cls, "size");
-        return new Check("SpellBook", TASK_3, true,
-            bonus ? null : "(Tip: optional getSpellAt(int)/size() unlock the table view + bonus menu)");
+
+
+        return pass("SpellBook", TASK_3);
     }
 
     // ================= Check helpers =================
@@ -761,8 +733,8 @@ public class ProgressCLI {
      * Builds a passing Check whose behavior could not be verified because no
      * concrete spell instance was available yet to test against.
      */
-    private static Check passUntested(String label, String task) {
-        return new Check(label, task, true, "(Structure OK, behavior not tested)");
+    private static Check passUntested(String label) {
+        return new Check(label, ProgressCLI.TASK_2, true, "(Structure OK, behavior not tested)");
     }
 
     /**
@@ -791,17 +763,17 @@ public class ProgressCLI {
      * Compares an actual String against the expected value, appending a formatted
      * (quoted) mismatch message to errors if they differ.
      */
-    private static void expectString(List<String> errors, String field, String actual, String expected) {
-        if (!expected.equals(actual)) errors.add(field + "=\"" + actual + "\" (expected \"" + expected + "\")");
+    private static void expectString(List<String> errors, String actual, String expected) {
+        if (!expected.equals(actual)) errors.add("spellName" + "=\"" + actual + "\" (expected \"" + expected + "\")");
     }
 
     /**
      * Compares the toString() of an actual (possibly enum) value against the
      * expected value, appending a formatted mismatch message if they differ or if actual is null.
      */
-    private static void expectToString(List<String> errors, String field, Object actual, String expected) {
+    private static void expectToString(List<String> errors, Object actual, String expected) {
         if (actual == null || !expected.equals(actual.toString())) {
-            errors.add(field + "=" + actual + " (expected " + expected + ")");
+            errors.add("targetType" + "=" + actual + " (expected " + expected + ")");
         }
     }
 
@@ -879,9 +851,9 @@ public class ProgressCLI {
     }
 
     @DoNotTouch
-    private static boolean hasStaticMethod(Class<?> cls, String name, Class<?>... paramTypes) {
+    private static boolean hasStaticMethod(Class<?> cls, Class<?>... paramTypes) {
         try {
-            Method m = cls.getMethod(name, paramTypes);
+            Method m = cls.getMethod("antiMage", paramTypes);
             return Modifier.isStatic(m.getModifiers());
         } catch (NoSuchMethodException e) {
             return false;

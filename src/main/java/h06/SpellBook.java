@@ -1,12 +1,12 @@
 package h06;
 
 import h06.constants.GameConstants;
+import h06.constants.TargetType;
 import h06.decorators.ManaBoostDecorator;
 import h06.decorators.PowerBoostDecorator;
 import h06.decorators.SilenceDecorator;
 import h06.spells.FireballSpell;
 import h06.spells.IceLanceSpell;
-import h06.spells.OffensiveSpell;
 import h06.spells.Spell;
 
 /**
@@ -27,6 +27,9 @@ public class SpellBook {
      * @return true, wenn das Hinzufuegen erfolgreich war, false wenn das Buch voll ist.
      */
     public boolean addSpell(Spell spell) {
+        if(spell == null){
+            return false;
+        }
         for (int i = 0; i < spells.length; i++) {
             if (spells[i] == null) {
                 spells[i] = spell;
@@ -44,20 +47,6 @@ public class SpellBook {
     public void addSpell(Spell spell, int idx) {
         if (isValidIndex(idx)) {
             spells[idx] = spell;
-        }
-    }
-
-    /**
-     * Sucht per Referenzgleichheit nach dem uebergebenen Zauberspruch und
-     * ersetzt ihn durch null. Ohne ueberschriebene equals()-Methode wird
-     * hier auf Objektidentitaet geprueft - ein dekoriertes Objekt ist
-     * NICHT identisch mit dem urspruenglichen, unverpackten Zauber.
-     */
-    public void deleteSpell(Spell spell) {
-        for (int i = 0; i < spells.length; i++) {
-            if (spells[i] == spell) {
-                spells[i] = null;
-            }
         }
     }
 
@@ -136,20 +125,19 @@ public class SpellBook {
     }
 
     /**
-     * Erhoeht den Schaden aller OffensiveSpell-Instanzen im Buch um 2 und
+     * Erhoeht Effekt aller Zaubern mit TargetType gleich SINGLE_TARGET oder AREA_OF_EFFECT um 2 und
      * verringert gleichzeitig deren Manakosten um 2.
-     *
-     * PowerBoostDecorator arbeitet additiv, ManaBoostDecorator erwartet
-     * dagegen einen absoluten neuen Wert - daher wird der urspruengliche
-     * manaCost zuerst ausgelesen, bevor der neue Wert berechnet wird.
      */
     public void inspiration() {
         for (int i = 0; i < spells.length; i++) {
             Spell spell = spells[i];
-            if (spell instanceof OffensiveSpell) {
-                int originalManaCost = spell.getManaCost();
+            if (spell == null) {
+                continue;
+            }
+            TargetType type = spell.getTargetType();
+            if (type == TargetType.SINGLE_TARGET || type == TargetType.AREA_OF_EFFECT) {
                 Spell powered = new PowerBoostDecorator(spell, 2);
-                spells[i] = new ManaBoostDecorator(powered, originalManaCost - 2);
+                spells[i] = new ManaBoostDecorator(powered, Math.max(0, spell.getManaCost() - 2));
             }
         }
     }
