@@ -1,0 +1,12 @@
+[
+{"wrapped":{"name":"Spell_3rdic","target":"AREA_OF_EFFECT","mana":8,"effect":68,"active":true},"newManaCost":0,"manaAfter":13,"expected":0},
+{"wrapped":{"name":"Tsunami","target":"SINGLE_TARGET","mana":7,"effect":53,"active":false},"newManaCost":1,"manaAfter":12,"expected":1},
+{"wrapped":{"name":"Drain Life","target":"AREA_OF_EFFECT","mana":17,"effect":20,"active":true},"newManaCost":17,"manaAfter":20,"expected":17},
+{"wrapped":{"name":"Counterspell","target":"SELF","mana":6,"effect":14,"active":true},"newManaCost":7,"manaAfter":15,"expected":7},
+{"wrapped":{"name":"Arcane Missile","target":"SINGLE_TARGET","mana":20,"effect":42,"active":true},"newManaCost":11,"manaAfter":12,"expected":11},
+{"wrapped":{"name":"Spell_6if0t","target":"SELF","mana":13,"effect":54,"active":false},"newManaCost":10,"manaAfter":22,"expected":10},
+{"wrapped":{"name":"Spell_8k4qa","target":"SELF","mana":4,"effect":17,"active":true},"newManaCost":4,"manaAfter":3,"expected":4},
+{"wrapped":{"name":"Lightning Bolt","target":"SELF","mana":17,"effect":23,"active":false},"newManaCost":25,"manaAfter":9,"expected":25},
+{"wrapped":{"name":"Arcane Missile","target":"SINGLE_TARGET","mana":12,"effect":77,"active":false},"newManaCost":22,"manaAfter":8,"expected":22},
+{"wrapped":{"name":"Chain Lightning","target":"AREA_OF_EFFECT","mana":6,"effect":76,"active":false},"newManaCost":18,"manaAfter":3,"expected":18}
+]

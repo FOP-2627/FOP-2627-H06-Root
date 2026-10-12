@@ -21,6 +21,14 @@ submission {
     requireTests = false
 }
 
+jagr {
+    graders {
+        val graderPrivate by getting {
+            graderName.set("FOP-2627-H06-Private")
+        }
+    }
+}
+
 dependencies {
     implementation(libs.fopbot)
 }

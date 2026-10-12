@@ -1,0 +1,10 @@
+[
+{"wrapped":{"name":"IceLance","target":"SINGLE_TARGET","mana":3,"effect":15,"active":true}},
+{"wrapped":{"name":"FireBall","target":"AREA_OF_EFFECT","mana":4,"effect":30,"active":false}},
+{"wrapped":{"name":"Soul Fire","target":"AREA_OF_EFFECT","mana":6,"effect":12,"active":true}},
+{"wrapped":{"name":"Thorns","target":"SINGLE_TARGET","mana":18,"effect":16,"active":false}},
+{"wrapped":{"name":"Frost Armor","target":"AREA_OF_EFFECT","mana":1,"effect":64,"active":false}},
+{"wrapped":{"name":"Holy Light","target":"SELF","mana":0,"effect":47,"active":true}},
+{"wrapped":{"name":"Counterspell","target":"SELF","mana":14,"effect":7,"active":false}},
+{"wrapped":{"name":"Thorns","target":"AREA_OF_EFFECT","mana":18,"effect":16,"active":false}}
+]

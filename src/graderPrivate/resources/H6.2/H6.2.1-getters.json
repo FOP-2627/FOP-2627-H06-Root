@@ -1,0 +1,13 @@
+[
+{"spellName":"IceLance","targetType":"SINGLE_TARGET","manaCost":3,"isActive":true,"effectStrength":15},
+{"spellName":"","targetType":"SELF","manaCost":0,"isActive":false,"effectStrength":0},
+{"spellName":"Hex","targetType":"SINGLE_TARGET","manaCost":4,"isActive":true,"effectStrength":-1},
+{"spellName":"Flame Strike","targetType":"SINGLE_TARGET","manaCost":8,"isActive":true,"effectStrength":67},
+{"spellName":"Slow","targetType":"SINGLE_TARGET","manaCost":29,"isActive":false,"effectStrength":4},
+{"spellName":"Thunderclap","targetType":"AREA_OF_EFFECT","manaCost":2,"isActive":false,"effectStrength":61},
+{"spellName":"Spell_foumd","targetType":"AREA_OF_EFFECT","manaCost":6,"isActive":true,"effectStrength":62},
+{"spellName":"Inferno","targetType":"AREA_OF_EFFECT","manaCost":11,"isActive":true,"effectStrength":47},
+{"spellName":"Inferno","targetType":"SELF","manaCost":30,"isActive":false,"effectStrength":72},
+{"spellName":"Chain Lightning","targetType":"SELF","manaCost":37,"isActive":false,"effectStrength":-2},
+{"spellName":"Thorns","targetType":"SELF","manaCost":14,"isActive":true,"effectStrength":55}
+]

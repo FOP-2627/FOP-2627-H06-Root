@@ -1,0 +1,10 @@
+[
+{"wrapped":{"name":"Spell Steal","target":"AREA_OF_EFFECT","mana":15,"effect":71,"active":true},"silenceState":true,"activeAfter":true,"expected":false},
+{"wrapped":{"name":"Holy Light","target":"AREA_OF_EFFECT","mana":19,"effect":76,"active":true},"silenceState":true,"activeAfter":false,"expected":false},
+{"wrapped":{"name":"Spell_qdy2x","target":"AREA_OF_EFFECT","mana":12,"effect":60,"active":false},"silenceState":true,"activeAfter":true,"expected":false},
+{"wrapped":{"name":"Rejuvenation","target":"SINGLE_TARGET","mana":13,"effect":66,"active":false},"silenceState":true,"activeAfter":false,"expected":false},
+{"wrapped":{"name":"Ward","target":"AREA_OF_EFFECT","mana":20,"effect":18,"active":true},"silenceState":false,"activeAfter":true,"expected":true},
+{"wrapped":{"name":"Rejuvenation","target":"AREA_OF_EFFECT","mana":2,"effect":8,"active":true},"silenceState":false,"activeAfter":false,"expected":false},
+{"wrapped":{"name":"Teleport","target":"SELF","mana":12,"effect":18,"active":false},"silenceState":false,"activeAfter":true,"expected":true},
+{"wrapped":{"name":"Spell_ad3qh","target":"SELF","mana":17,"effect":71,"active":false},"silenceState":false,"activeAfter":false,"expected":false}
+]

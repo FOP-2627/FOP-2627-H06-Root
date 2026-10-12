@@ -1,0 +1,12 @@
+[
+{"wrapped":{"name":"Life Tap","target":"SINGLE_TARGET","mana":0,"effect":34,"active":false},"bonusValue":50,"effectAfter":20,"expected":70},
+{"wrapped":{"name":"Flame Strike","target":"SELF","mana":5,"effect":43,"active":true},"bonusValue":2,"effectAfter":29,"expected":31},
+{"wrapped":{"name":"Renew","target":"SELF","mana":6,"effect":58,"active":true},"bonusValue":0,"effectAfter":29,"expected":29},
+{"wrapped":{"name":"Renew","target":"SINGLE_TARGET","mana":20,"effect":50,"active":false},"bonusValue":8,"effectAfter":52,"expected":60},
+{"wrapped":{"name":"Spell_9t7cq","target":"SELF","mana":11,"effect":6,"active":true},"bonusValue":52,"effectAfter":76,"expected":128},
+{"wrapped":{"name":"Cleanse","target":"SINGLE_TARGET","mana":2,"effect":42,"active":false},"bonusValue":24,"effectAfter":14,"expected":38},
+{"wrapped":{"name":"Banish","target":"SINGLE_TARGET","mana":1,"effect":57,"active":false},"bonusValue":54,"effectAfter":2,"expected":56},
+{"wrapped":{"name":"Spell_doki2","target":"SELF","mana":8,"effect":76,"active":true},"bonusValue":48,"effectAfter":69,"expected":117},
+{"wrapped":{"name":"Wild Growth","target":"SELF","mana":4,"effect":1,"active":false},"bonusValue":32,"effectAfter":69,"expected":101},
+{"wrapped":{"name":"Blink","target":"SELF","mana":8,"effect":26,"active":false},"bonusValue":49,"effectAfter":8,"expected":57}
+]

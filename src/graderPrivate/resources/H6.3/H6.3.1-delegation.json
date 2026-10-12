@@ -1,0 +1,12 @@
+[
+{"wrapped":{"name":"Spell_7hpbx","target":"SINGLE_TARGET","mana":9,"effect":54,"active":true},"own":{"name":"decoy Thunderclap","target":"SELF","mana":15,"effect":60,"active":false}},
+{"wrapped":{"name":"Stone Skin","target":"AREA_OF_EFFECT","mana":3,"effect":21,"active":false},"own":{"name":"decoy Ward","target":"SINGLE_TARGET","mana":9,"effect":30,"active":true}},
+{"wrapped":{"name":"Divine Shield","target":"SELF","mana":16,"effect":32,"active":true},"own":{"name":"decoy Renew","target":"AREA_OF_EFFECT","mana":22,"effect":40,"active":false}},
+{"wrapped":{"name":"Glacier","target":"SELF","mana":4,"effect":39,"active":false},"own":{"name":"decoy Vampiric Touch","target":"AREA_OF_EFFECT","mana":7,"effect":42,"active":true}},
+{"wrapped":{"name":"Spell_492zs","target":"SELF","mana":10,"effect":18,"active":true},"own":{"name":"decoy Drain Life","target":"SINGLE_TARGET","mana":12,"effect":24,"active":false}},
+{"wrapped":{"name":"Haste","target":"SELF","mana":3,"effect":7,"active":false},"own":{"name":"decoy Hex","target":"SINGLE_TARGET","mana":9,"effect":9,"active":true}},
+{"wrapped":{"name":"Soul Fire","target":"SINGLE_TARGET","mana":0,"effect":34,"active":true},"own":{"name":"decoy Spell Steal","target":"AREA_OF_EFFECT","mana":2,"effect":39,"active":false}},
+{"wrapped":{"name":"Frost Armor","target":"SELF","mana":14,"effect":76,"active":false},"own":{"name":"decoy Spell_fkwih","target":"AREA_OF_EFFECT","mana":21,"effect":78,"active":true}},
+{"wrapped":{"name":"Entangling Roots","target":"SELF","mana":17,"effect":4,"active":true},"own":{"name":"decoy Thunderclap","target":"SINGLE_TARGET","mana":21,"effect":5,"active":false}},
+{"wrapped":{"name":"Spell_7ak18","target":"SELF","mana":5,"effect":56,"active":false},"own":{"name":"decoy Earthquake","target":"SINGLE_TARGET","mana":7,"effect":57,"active":true}}
+]

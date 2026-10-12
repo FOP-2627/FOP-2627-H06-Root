@@ -1,0 +1,10 @@
+[
+{"manaCost":2,"spellName":"HealSpell","effectDuration":4},
+{"manaCost":0,"spellName":"","effectDuration":0},
+{"manaCost":12,"spellName":"Divine Shield","effectDuration":7},
+{"manaCost":27,"spellName":"Life Tap","effectDuration":15},
+{"manaCost":10,"spellName":"Flame Strike","effectDuration":14},
+{"manaCost":29,"spellName":"Spell_uzcvi","effectDuration":4},
+{"manaCost":27,"spellName":"Drain Life","effectDuration":15},
+{"manaCost":1,"spellName":"Mana Shield","effectDuration":17}
+]

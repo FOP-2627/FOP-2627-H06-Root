@@ -1,0 +1,12 @@
+[
+{"baseDamage":15,"secondaryDamage":0,"effectStrength":1,"expected":15},
+{"baseDamage":25,"secondaryDamage":5,"effectStrength":1,"expected":30},
+{"baseDamage":0,"secondaryDamage":0,"effectStrength":1,"expected":0},
+{"baseDamage":0,"secondaryDamage":9,"effectStrength":1,"expected":9},
+{"baseDamage":39,"secondaryDamage":5,"effectStrength":194,"expected":44},
+{"baseDamage":85,"secondaryDamage":7,"effectStrength":177,"expected":92},
+{"baseDamage":91,"secondaryDamage":26,"effectStrength":167,"expected":117},
+{"baseDamage":54,"secondaryDamage":8,"effectStrength":147,"expected":62},
+{"baseDamage":57,"secondaryDamage":4,"effectStrength":171,"expected":61},
+{"baseDamage":43,"secondaryDamage":0,"effectStrength":112,"expected":43}
+]
