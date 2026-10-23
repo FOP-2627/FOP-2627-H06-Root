@@ -1,6 +1,7 @@
 package h06.spells;
 
 import h06.constants.TargetType;
+import org.tudalgo.algoutils.student.annotation.StudentCreationRequired;
 
 /**
  * Abstrakte Basisklasse fuer alle Zaubersprueche.
@@ -10,6 +11,7 @@ import h06.constants.TargetType;
  * zugewiesen (dank protected-Sichtbarkeit) oder ueber eine ueberschriebene
  * Gettermethode bereitgestellt (siehe z. B. OffensiveSpell).
  */
+@StudentCreationRequired
 public abstract class Spell {
 
     protected String spellName;

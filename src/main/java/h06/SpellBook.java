@@ -8,11 +8,13 @@ import h06.decorators.SilenceDecorator;
 import h06.spells.FireballSpell;
 import h06.spells.IceLanceSpell;
 import h06.spells.Spell;
+import org.tudalgo.algoutils.student.annotation.StudentCreationRequired;
 
 /**
  * Verwaltet die gelernten Zaubersprueche eines Magiers mithilfe eines
  * internen Arrays fester Groesse.
  */
+@StudentCreationRequired
 public class SpellBook {
 
     private Spell[] spells;

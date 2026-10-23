@@ -1,9 +1,12 @@
 package h06.constants;
 
+import org.tudalgo.algoutils.student.annotation.StudentCreationRequired;
+
 /**
  * Zentrale, nicht instanziierbare Konstantenklasse fuer globale Spielwerte.
  * Verhindert "Magic Numbers" im restlichen Code.
  */
+@StudentCreationRequired
 public final class GameConstants {
 
     // Privater Konstruktor verhindert, dass irgendwo im Projekt

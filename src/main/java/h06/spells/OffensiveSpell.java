@@ -1,8 +1,11 @@
 package h06.spells;
 
+import org.tudalgo.algoutils.student.annotation.StudentCreationRequired;
+
 /**
  * Abstrakte Basisklasse fuer alle offensiven (schadensverursachenden) Zauber.
  */
+@StudentCreationRequired
 public abstract class OffensiveSpell extends Spell {
 
     protected int baseDamage;

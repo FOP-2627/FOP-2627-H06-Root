@@ -2,10 +2,12 @@ package h06.spells;
 
 import h06.constants.GameConstants;
 import h06.constants.TargetType;
+import org.tudalgo.algoutils.student.annotation.StudentCreationRequired;
 
 /**
  * Konkreter, gezielter Eiszauber mit geringen Manakosten.
  */
+@StudentCreationRequired
 public class IceLanceSpell extends OffensiveSpell {
 
     public IceLanceSpell() {

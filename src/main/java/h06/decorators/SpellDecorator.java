@@ -2,6 +2,7 @@ package h06.decorators;
 
 import h06.constants.TargetType;
 import h06.spells.Spell;
+import org.tudalgo.algoutils.student.annotation.StudentCreationRequired;
 
 /**
  * Abstrakte Basisklasse fuer alle Decorator, die einen Spell zur Laufzeit
@@ -12,6 +13,7 @@ import h06.spells.Spell;
  * "instanceof OffensiveSpell" mehr - siehe SpellBook fuer die praktischen
  * Konsequenzen dieser Design-Entscheidung.
  */
+@StudentCreationRequired
 public abstract class SpellDecorator extends Spell {
 
     protected Spell wrappedSpell;
